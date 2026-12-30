@@ -1,5 +1,6 @@
 
-const notes = require("../data");
+let notes = require("../data");
+const { randomUUID } = require("node:crypto");
 
 const getNotes = (req, res) => {
     res.status(200).json({ success: true, data: notes});
@@ -26,10 +27,14 @@ const readNotesOnTitle = (req, res) => {
 const filterNotes = (req, res) => {
     const { status } = req.params;
 
+    if(String(status).toLowerCase() !== "active" && String(status).toLowerCase() !== "in progress") {
+        return res.status(400).json({ success: true, message: "Status must be either active on in progress"});
+    }
+
     let filteredNotes = [...notes];
 
     filteredNotes = notes.filter((note) => {
-        if(status.toLowerCase() === note.status) {
+        if(String(status).toLowerCase() === note.status.toLowerCase()) {
             return note;
         }
     });
@@ -41,8 +46,38 @@ const filterNotes = (req, res) => {
     res.status(200).json({ success: true, data: filteredNotes });
 }
 
+const createNote = (req, res) => {
+    const { title, description, status } = req.body;
+
+    let newNotes = [...notes];
+
+    if(String(status).toLowerCase() !== "active" && String(status).toLowerCase() !== "in progress") {
+        return res.status(400).json({ success: true, message: "Status must be either active on in progress"});
+    }
+
+    const newNote = {
+        id: randomUUID(),
+        title,
+        description,
+        status
+    };
+
+    const existingNote = notes.find((note) => {
+        return String(note.title).toLowerCase() === String(title).toLowerCase();
+    });
+
+    if(existingNote) {
+        return res.status(409).json({ success: false, message: `Note with the title: ${title}, already exists` });
+    }
+
+    notes.push(newNote)
+
+    res.status(200).json({ success: true, data: newNote});
+}
+
 module.exports = {
     getNotes,
     readNotesOnTitle,
-    filterNotes
+    filterNotes,
+    createNote
 };
