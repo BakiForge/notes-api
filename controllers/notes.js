@@ -14,7 +14,7 @@ const readNotesOnTitle = (req, res) => {
     }
 
     const matchingNote = notes.find((note) => {
-        return String(note.title) === title;
+        return String(note.title).toLowerCase() === String(title).toLowerCase();
     });
 
     if(!matchingNote) {
@@ -26,10 +26,6 @@ const readNotesOnTitle = (req, res) => {
 
 const filterNotes = (req, res) => {
     const { status } = req.params;
-
-    if(String(status).toLowerCase() !== "active" && String(status).toLowerCase() !== "in progress") {
-        return res.status(400).json({ success: true, message: "Status must be either active on in progress"});
-    }
 
     let filteredNotes = [...notes];
 
@@ -73,15 +69,6 @@ const createNote = (req, res) => {
 
 const updateNoteStatus = (req, res) => {
     const { title } = req.query;
-
-    const foundNote = notes.find((note) => {
-        return String(note.title).toLowerCase() === String(title).toLowerCase();
-    });
-
-    if(!foundNote) {
-        return res.status(404).json({ success: false, message: `There is no note with the title: ${title}` });
-    }
-
     const { status } = req.body;
 
     const newNotes = notes.map((note) => {
@@ -94,10 +81,21 @@ const updateNoteStatus = (req, res) => {
     res.status(200).json({ success: true, data: newNotes });
 }
 
+const deleteNote = (req, res) => {
+    const { title } = req.query;
+
+    const newNotes = notes.filter((note) => {
+        return String(note.title).toLowerCase() !== String(title).toLowerCase();
+    });
+
+    res.status(200).json({ success: true, data: newNotes });
+}
+
 module.exports = {
     getNotes,
     readNotesOnTitle,
     filterNotes,
     createNote,
-    updateNoteStatus
+    updateNoteStatus,
+    deleteNote
 };
