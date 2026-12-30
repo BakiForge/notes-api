@@ -1,6 +1,7 @@
 
 const express = require("express");
 const router = express.Router();
+const { checkStatusReqBody, checkStatusParams} = require("../checkStatus-middleware");
 
 const { 
     getNotes,
@@ -11,7 +12,7 @@ const {
 
 router.get("/", getNotes);
 router.get("/search", readNotesOnTitle);
-router.get("/:status", filterNotes);
-router.post("/", createNote);
+router.get("/:status", checkStatusParams, filterNotes);
+router.post("/", checkStatusReqBody, createNote);
 
 module.exports = router;

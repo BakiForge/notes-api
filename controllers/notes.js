@@ -51,10 +51,6 @@ const createNote = (req, res) => {
 
     let newNotes = [...notes];
 
-    if(String(status).toLowerCase() !== "active" && String(status).toLowerCase() !== "in progress") {
-        return res.status(400).json({ success: true, message: "Status must be either active on in progress"});
-    }
-
     const newNote = {
         id: randomUUID(),
         title,
