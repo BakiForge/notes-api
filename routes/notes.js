@@ -7,11 +7,13 @@ const {
     getNotes,
     readNotesOnTitle,
     filterNotes,
-    createNote
+    createNote,
+    updateNoteStatus
 } = require("../controllers/notes");
 
 router.get("/", getNotes);
 router.get("/search", readNotesOnTitle);
+router.put("/search", checkStatusReqBody, updateNoteStatus);
 router.get("/:status", checkStatusParams, filterNotes);
 router.post("/", checkStatusReqBody, createNote);
 

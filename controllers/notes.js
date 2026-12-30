@@ -71,9 +71,33 @@ const createNote = (req, res) => {
     res.status(200).json({ success: true, data: newNote});
 }
 
+const updateNoteStatus = (req, res) => {
+    const { title } = req.query;
+
+    const foundNote = notes.find((note) => {
+        return String(note.title).toLowerCase() === String(title).toLowerCase();
+    });
+
+    if(!foundNote) {
+        return res.status(404).json({ success: false, message: `There is no note with the title: ${title}` });
+    }
+
+    const { status } = req.body;
+
+    const newNotes = notes.map((note) => {
+        if(String(note.title).toLowerCase() === String(title).toLowerCase()) {
+            note.status = status;
+        }
+        return note;
+    });
+
+    res.status(200).json({ success: true, data: newNotes });
+}
+
 module.exports = {
     getNotes,
     readNotesOnTitle,
     filterNotes,
-    createNote
+    createNote,
+    updateNoteStatus
 };
